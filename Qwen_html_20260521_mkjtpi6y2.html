@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementar Matematika — DAK Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+            z-index: 0;
+        }
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.5px; }
+        .header .badge {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+        .header a:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); }
+        .container {
+            display: flex;
+            max-width: 1500px;
+            margin: 30px auto;
+            gap: 25px;
+            padding: 0 25px;
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar {
+            flex: 0 0 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 90px;
+            height: fit-content;
+            max-height: calc(100vh - 110px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.3) transparent;
+        }
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+        .main { flex: 1; min-width: 0; }
+        .card { padding: 25px; }
+        .card h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 18px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .stat-box {
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+        .stat-box:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); }
+        .stat-box .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+        .stat-box .value { font-size: 26px; font-weight: 700; margin-top: 5px; }
+        .stat-box.success .value { color: #4ade80; }
+        .stat-box.danger .value { color: #f87171; }
+        .timer-box { text-align: center; }
+        .timer {
+            font-size: 42px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #fbbf24, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 5px 0;
+            scrollbar-width: thin;
+        }
+        .map-btn {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.2s;
+        }
+        .map-btn:hover { background: rgba(255,255,255,0.25); transform: scale(1.1); }
+        .map-btn.active { background: rgba(99, 102, 241, 0.8); border-color: #818cf8; box-shadow: 0 0 15px rgba(99, 102, 241, 0.5); }
+        .map-btn.correct { background: rgba(34, 197, 94, 0.7); border-color: #4ade80; }
+        .map-btn.wrong { background: rgba(239, 68, 68, 0.7); border-color: #f87171; }
+        .map-btn.answered { background: rgba(255,255,255,0.25); }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+        .q-num {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .q-topic {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .question-text {
+            font-size: 18px;
+            line-height: 1.7;
+            padding: 25px;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 18px;
+            border-left: 4px solid #f093fb;
+            min-height: 70px;
+        }
+        .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; }
+        .option {
+            padding: 18px 22px;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 16px;
+        }
+        .option:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.4);
+            transform: translateX(5px);
+        }
+        .option.selected {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #818cf8;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        .option.correct {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: #4ade80;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+        .option.wrong {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #f87171;
+        }
+        .option-letter {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
+            transition: 0.3s;
+        }
+        .option.selected .option-letter { background: #6366f1; }
+        .option.correct .option-letter { background: #22c55e; }
+        .option.wrong .option-letter { background: #ef4444; }
+        .option.disabled { pointer-events: none; }
+        .controls { display: flex; justify-content: space-between; gap: 12px; }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .btn-secondary { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); }
+        .btn-danger { background: linear-gradient(135deg, #f87171, #ef4444); }
+        .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); width: 100%; justify-content: center; }
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            padding: 40px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal h2 { font-size: 28px; margin-bottom: 10px; }
+        .score {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4ade80, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+        }
+        .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 11px; }
+        .legend span { display: flex; align-items: center; gap: 5px; opacity: 0.9; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 4px; }
+        @media (max-width: 1000px) {
+            .container { flex-direction: column; }
+            .sidebar { position: static; max-height: none; flex: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>📐 Elementar Matematika — DAK Test</h1>
+    <span class="badge">200 ta savol</span>
+    <a href="https://t.me/yovvoyiroq" target="_blank">📢 @yovvoyiroq</a>
+</div>
+
+<div class="container">
+    <div class="sidebar">
+        <div class="card glass">
+            <h3>📊 O'zlashtirish</h3>
+            <div class="stats-grid">
+                <div class="stat-box success"><div class="label">To'g'ri</div><div class="value" id="stat-correct">0</div></div>
+                <div class="stat-box danger"><div class="label">Noto'g'ri</div><div class="value" id="stat-wrong">0</div></div>
+                <div class="stat-box"><div class="label">Yechildi</div><div class="value" id="stat-solved">0/200</div></div>
+                <div class="stat-box"><div class="label">Foiz</div><div class="value" id="stat-percent">0%</div></div>
+            </div>
+        </div>
+
+        <div class="card glass timer-box">
+            <h3>⏱ Qolgan vaqt</h3>
+            <div class="timer" id="timer">60:00</div>
+            <button class="btn btn-danger" onclick="finishExam()">🏁 Imtihonni yakunlash</button>
+        </div>
+
+        <div class="card glass">
+            <h3>🗺 Savollar xaritasi</h3>
+            <div class="map-grid" id="question-map"></div>
+            <div class="legend">
+                <span><span class="legend-dot" style="background:#818cf8"></span>Joriy</span>
+                <span><span class="legend-dot" style="background:#4ade80"></span>To'g'ri</span>
+                <span><span class="legend-dot" style="background:#f87171"></span>Xato</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="card glass">
+            <div class="question-header">
+                <span class="q-topic" id="q-topic">Elementar Matematika</span>
+                <span class="q-num" id="q-number">SAVOL 1 / 200</span>
+            </div>
+            <div class="question-text" id="q-text">Yuklanmoqda...</div>
+            <div class="options" id="q-options"></div>
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="prevQuestion()">⬅ Oldingisi</button>
+                <button class="btn btn-primary" onclick="nextQuestion()">Keyingisi ➡</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="result-modal">
+    <div class="modal-content glass">
+        <h2>🎓 Imtihon Yakunlandi!</h2>
+        <div class="score" id="final-score">0%</div>
+        <p>Jami: <b id="final-total">200</b> | To'g'ri: <b id="final-correct" style="color:#4ade80">0</b> | Noto'g'ri: <b id="final-wrong" style="color:#f87171">0</b></p>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="location.reload()">🔄 Qayta boshlash</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+{id:1,topic:"Geometriya",question:"Markazi M(1;−3) nuqtada va radiusi r=9 bo'lgan aylananing tenglamasi qanday?",options:["(x−1)²+(y+3)²=81","(x+1)²+(y−3)²=81","(x+1)²+(y+3)²=81","(x−1)²+(y−3)²=81"],correct:0},
+{id:2,topic:"Geometriya",question:"(x+12)²+(y−5)²=25 aylanasining A(−8;8) nuqtasiga urinma tenglamasini tuzing.",options:["4x+5y+8=0","2x+3y+6=0","4x+3y+8=0","6x+3y+4=0"],correct:2},
+{id:3,topic:"Geometriya",question:"Uchlari A(0;2), B(10;0), C(6;2) nuqtalarda bo'lgan uchburchak aylanaga ichki chizilgan. Bu aylananing tenglamasi qaysi?",options:["(x−6)²+(y+3)²=25","(x+6)²+(y+3)²=25","(x+6)²+(y−3)²=25","(x−6)²+(y−3)²=25"],correct:3},
+{id:4,topic:"Trigonometriya",question:"y = 3/4 − cos²(4x−π) funksiyaning qiymatlar sohasini toping.",options:["[−3/4; 3/4]","[−1; 0]","[−25; 0]","[0; 0.25]"],correct:0},
+{id:5,topic:"Geometriya",question:"3x−y+6=0 to'g'ri chizig'i x²+y²=r² aylanasiga urinma bo'lsa, r=?",options:["2","√10","3","4"],correct:2},
+{id:6,topic:"Arifmetika",question:"66!+...+0!+2!+4! Yig'indining birlar xonasidagi raqamni toping.",options:["6","3","4","7"],correct:3},
+{id:7,topic:"Geometriya",question:"Muntazam uchburchakning balandligi 3 ga teng. Uning ichidan olingan ixtiyoriy nuqtadan tomonlarigacha bo'lgan masofalar yig'indisini toping.",options:["6","8","3","9"],correct:2},
+{id:8,topic:"Arifmetika",question:"aa+ab ifodasida ab ikki xonali, a bir xonali sonlar bo'lsa, a−b ning eng kichik qiymatini toping.",options:["−6","−7","−8","−9"],correct:3},
+{id:9,topic:"Arifmetika",question:"? = 128·172 + 174·428 + 172·172 + 126·428",options:["576.8","601.2","658.4","174.5"],correct:1},
+{id:10,topic:"Geometriya",question:"Teng yonli trapetsiyaning balandligi 5 ga teng bo'lib, diagonallari o'zaro perpendikulyar. Trapetsiyaning yuzini toping.",options:["10","15","20","25"],correct:3},
+{id:11,topic:"Algebra",question:"Hisoblang: 2·√4·2·√4·3·√2...",options:["4","1","5","2"],correct:3},
+{id:12,topic:"Geometriya",question:"y=2x² parabola, x=2 to'g'ri chizig'i va x o'qi orasidagi soha yuzi necha birlik kvadrat?",options:["4","5","6","2"],correct:2},
+{id:13,topic:"Algebra",question:"x−4=5 bo'lsa, 20=?",options:["12−x","8−2x","3+4x","7x−1"],correct:0},
+{id:14,topic:"Algebra",question:"a<0<b<c bo'lsa, |a−b|+|b−c|−|a−c|=?",options:["2(c−a)","2(c+2a)","4(c+3a)","0"],correct:3},
+{id:15,topic:"Tengsizlik",question:"Tengsizlikni yeching: |x+3|+|4−x|<0",options:["(−∞;∞)","∅","[−1;1]","(−2;3)"],correct:1},
+{id:16,topic:"Arifmetika",question:"180·72 soni 12 sonidan necha marta katta?",options:["41+√6","15−√16","17−√5","13−√8"],correct:0},
+{id:17,topic:"Trigonometriya",question:"sin20°·sin40°·sin80°=",options:["1/11","7/14","11/1","√3/8"],correct:3},
+{id:18,topic:"Geometriya",question:"x²+y²−6x+2y−26=0 aylanadagi bir nuqta A. x²+y²−6x+2y+6=0 aylanadagi nuqta B bo'lsin. AB eng kamida qancha?",options:["6","3","2","4"],correct:3},
+{id:19,topic:"Arifmetika",question:"T=1·5+2·10+3·15+...+20·100 bo'lsin. T yig'indini hosil qiluvchi har bir hadning ikkinchi ko'paytuvchisi bittadan kamaytirilsa, T yig'indi qanchaga kamayadi?",options:["145","179","210","144"],correct:2},
+{id:20,topic:"Arifmetika",question:"Bir o'quvchi ab1 uch xonali sonini 24 ga ko'paytirib 3240 javobni topdi. Faqat tekshirayotganda ab1 sonining o'nlar xonasidagi 1 ni xato ko'rganini tushundi. To'g'ri javobini toping.",options:["2643","2149","2844","2760"],correct:3},
+{id:21,topic:"Algebra",question:"f(x)=x²+4x+5 bo'lsa, f(x−2) ni toping.",options:["4x²+15x","3x²+15x","4x²−15x+19","4x²+15x+19"],correct:3},
+{id:22,topic:"Algebra",question:"2020·2982 − 2018·2980 = ?",options:["18","14","16","10"],correct:0},
+{id:23,topic:"Algebra",question:"f(x)=x²+4x+5 bo'lsa, f(x−2) ni toping.",options:["4x²+15x+19","4x²+15x","3x²+15x","4x²−15x+19"],correct:0},
+{id:24,topic:"Algebra",question:"P(x)=(2x³+3)² va Q(x)=(2x³−x)³ bo'lsa, d[Q(x)−P(x)]=? (ko'phadning darajasi)",options:["15","10","12","9"],correct:3},
+{id:25,topic:"Geometriya",question:"Agar to'g'ri burchakli uchburchak gipotenuzasining medianasi to'g'ri burchakni 1:2 nisbatda bo'lsa, uchburchakning o'tkir burchaklarini toping.",options:["45°,45°","75°,15°","22.5°,67.5°","60°,30°"],correct:3},
+{id:26,topic:"Geometriya",question:"A(1;3) nuqtaning 12x+5y+a−4=0 to'g'ri chizig'idan uzoqligi 2 bo'lsa, a=?",options:["5","8","4","3"],correct:3},
+{id:27,topic:"Arifmetika",question:"aaa·444=147...52b ko'paytirish natijasiga ko'ra b ni toping.",options:["12","6","10","8"],correct:3},
+{id:28,topic:"Kombinatorika",question:"145! sonining oxirida nechta nol bor?",options:["24","16","22","35"],correct:3},
+{id:29,topic:"Arifmetika",question:"Bir sinfning 13/20 qismi o'g'il bolalar. O'g'il bolalar qizlardan 12 ta ko'p bo'lsa, sinfda nechta qiz bor?",options:["16","12","10","14"],correct:3},
+{id:30,topic:"Algebra",question:"x=2^(1/4), y=3^(1/3), z=6^(1/2) sonlari uchun qaysi biri to'g'ri?",options:["x<y<z","y>x>z","x>y>z","y<z<x"],correct:0},
+{id:31,topic:"Kompleks son",question:"Z=3/2−i√2 kompleks sonning argumentini toping.",options:["2π/3","3π/5","π/6","5π/6"],correct:3},
+{id:32,topic:"Tenglama",question:"|x−2|·x=2−x tenglamaning nechta farqli ildizi bor?",options:["0","5","3","2"],correct:3},
+{id:33,topic:"Arifmetika",question:"Bir sinfning 13/20 qismi o'g'il bolalar. O'g'il bolalar qizlardan 12 ta ko'p bo'lsa, sinfda nechta qiz bor?",options:["12","10","14","16"],correct:2},
+{id:34,topic:"Tenglama",question:"|x−2|·x=2−x tenglamaning nechta farqli ildizi bor?",options:["5","3","2","0"],correct:2},
+{id:35,topic:"Algebra",question:"(x²+2xy+y²−2)/(x²−y²+2)+(x²−2xy+y²+2)/(x²−y²−2) = ?",options:["5","3","4","1"],correct:3},
+{id:36,topic:"Algebra",question:"Soddalashtiring: (x³+1)/(x−1) : (1+1/(x−1))=?",options:["2−x","3x²","3x+1","2x"],correct:3},
+{id:37,topic:"Geometriya",question:"y=−(x−6)² va y=x²+k (k>0) parabolaning uchlari orasidagi masofa 10 birlik bo'lsa, k=?",options:["5","6","2","8"],correct:3},
+{id:38,topic:"Statistika",question:"Olti soniga o'rtacha qiymati 17 bo'lgan qaysi son qo'shilsa, o'rtacha qiymati 21 bo'ladi?",options:["36","42","28","45"],correct:3},
+{id:39,topic:"Geometriya",question:"Doira tashqarisida yotgan nuqtadan doiraga kesuvchi va uzunligi 20 sm ga teng bo'lgan urinma o'tkazilgan. Agar kesuvchining tashqi qismining ichki qismiga nisbati 4:5 bo'lsa, uning uzunligini hisoblang.",options:["45","26","32","30"],correct:3},
+{id:40,topic:"Algebra",question:"x/2=y/3=z/5 bo'lsa, (x·y·z)/(x³+y³+z³)=?",options:["3/14","5/16","2","3/16"],correct:3},
+{id:41,topic:"Progressiya",question:"Arifmetik progressiyaning o'n uchinchi hadini uchinchi hadiga bo'lganda bo'linmada 3 hosil bo'ladi, o'n sakkizinchi hadini uchinchi hadiga bo'lganda esa 2 va qoldiqda 8 hosil bo'ladi. Progressiyaning ayirmasini va birinchi hadini aniqlang.",options:["3, 11/3","2, 8","6, 15","4/5, 12/5"],correct:3},
+{id:42,topic:"Statistika",question:"Olti soniga o'rtacha qiymati 17 bo'lgan qaysi son qo'shilsa, o'rtacha qiymati 21 bo'ladi?",options:["42","28","45","36"],correct:2},
+{id:43,topic:"Geometriya",question:"Teng yonli uchburchakning asosi va yon tomoni mos ravishda 5sm va 20sm ga teng. Uchburchak asosining burchak bissektrisasini toping.",options:["4","8","7","6"],correct:3},
+{id:44,topic:"Tenglama",question:"|f(x)|=f(x)−2 ko'rinishdagi tenglamani yeching: |7−3x²|=7−3x²−2",options:["4","2","3","∅"],correct:3},
+{id:45,topic:"Tenglama",question:"|f(x)|=f(x) ko'rinishdagi tenglamani yeching: |−x²−x−12|=−x²−x−12",options:["[−2;2]","[−1;4]","[−3;3]","[−2;1]"],correct:3},
+{id:46,topic:"Foiz",question:"Kislota miqdori 2% bo'lgan 20 litr eritma bilan kislota miqdori 8% bo'lgan 10 litr eritma aralashtirilsa, aralashmadagi kislota miqdori necha foiz?",options:["6","5","3","4"],correct:3},
+{id:47,topic:"Koordinata",question:"A(1;4) nuqtaning B(−3;1) nuqtaga ko'ra simmetrigi qaysi?",options:["(−5;−2)","(−7;−3)","(−4;−5)","(−7;−2)"],correct:3},
+{id:48,topic:"Ish",question:"Bir ishni Ali a kunda, Vali 3a kunda bajaradi. Birgalikda a−2 kunda bajarishsa, a ni toping.",options:["6","4","3","8"],correct:3},
+{id:49,topic:"Koordinata",question:"A(1;4) nuqtaning B(−3;1) nuqtaga ko'ra simmetrigi qaysi?",options:["(−7;−3)","(−4;−5)","(−7;−2)","(−5;−2)"],correct:2},
+{id:50,topic:"Sonlar nazariyasi",question:"90 sonining natural bo'linuvchilari soni nechta?",options:["14","24","16","12"],correct:3},
+{id:51,topic:"Sonlar nazariyasi",question:"90 sonining natural bo'linuvchilari soni nechta?",options:["24","16","12","14"],correct:2},
+{id:52,topic:"Ko'phad",question:"P(x)=x¹¹¹+11x¹¹+x⁷+13 ko'phad Q(x) ga bo'lindi. Bo'linma x bo'lsa, qoldiq necha?",options:["15","9","11","13"],correct:3},
+{id:53,topic:"Koordinata",question:"A(1;4) nuqtaning B(−3;1) nuqtaga ko'ra simmetrigi qaysi?",options:["(−4;−5)","(−7;−2)","(−5;−2)","(−7;−3)"],correct:1},
+{id:54,topic:"Tenglama",question:"6ta qalam va 4ta o'chirgichning narxi 48 so'm, 6ta o'chirgich va 4ta qalamning narxi 42 so'm bo'lsa, bir qalam bitta o'chirgichdan necha so'm qimmatroq?",options:["5","4","2","3"],correct:3},
+{id:55,topic:"Sonlar nazariyasi",question:"90 sonining natural bo'linuvchilari soni nechta?",options:["16","12","14","24"],correct:1},
+{id:56,topic:"Geometriya",question:"F(x)=2x²+mx+1 va g(x)=nx²+x+3 parabolalarning maksimum nuqtalari teng bo'lsa, mn=?",options:["4","3","5","2"],correct:3},
+{id:57,topic:"Geometriya",question:"x²+y²+(m+1)x+m²y−1=0 tenglama uchun qaysi biri to'g'ri?",options:["m=4 bo'lsa, nuqtani ifodalaydi","m=2 bo'lsa, nuqtani ifodalaydi","m=6 bo'lsa, nuqtani ifodalaydi","m=5 bo'lsa, nuqtani ifodalaydi"],correct:3},
+{id:58,topic:"Faktorial",question:"(10!+9!+8!)/7! = ?",options:["76","59","74","88"],correct:3},
+{id:59,topic:"Geometriya",question:"y=(m+1)x²+5mx+m²+4m+7 parabolalari, m parametrning barcha qiymatlarida ega bo'lgan umumiy nuqtalaridan birining ordinatasi topilsin.",options:["5","7","6","9"],correct:3},
+{id:60,topic:"Algebra",question:"x>0, a/x=5−4x/x bo'lsa, x³/(a+3)=?",options:["36","28","19","27"],correct:3},
+{id:61,topic:"Algebra",question:"(x−3)/(x+3) + (x+3)/(x−3) : ((x+3)/(x−3) − (x−3)/(x+3)) = ?",options:["(x+3)/x","(x²+3)/(4x)","(x−4)/(3x)","(x²+3)/(2x)"],correct:3},
+{id:62,topic:"Tengsizlik",question:"|x−2|/(x+3) < (9−x²)/(x+1) tengsizlikni qanoatlantirgan butun sonlar yig'indisi topilsin.",options:["5","3","6","0"],correct:3},
+{id:63,topic:"Ko'phad",question:"P(x)=x¹²+5x³−x+3 ko'phad x⁴+x ga bo'lganda, qoldiq nechaga teng?",options:["2x−1","3x+2","x−4","4x+3"],correct:3},
+{id:64,topic:"Arifmetika",question:"2627282930...72 sonining raqamlari yig'indisini toping.",options:["420","415","430","422"],correct:3},
+{id:65,topic:"Logarifm",question:"log₃(x²)+log₂(x)=6 (x>0) tenglamaning ildizlari nechta?",options:["1","2","3","0"],correct:3},
+{id:66,topic:"Arifmetika",question:"2627282930...72 sonining raqamlari yig'indisini toping.",options:["415","430","422","420"],correct:2},
+{id:67,topic:"Geometriya",question:"To'g'ri burchakli uchburchakda to'g'ri burchak uchidan gipotenuzaga tushirilgan balandlik ham, katetlarning gipotenuzadagi proyeksiyalari ayirmasi ham 6 ga teng. Gipotenuza uzunligini toping.",options:["5√6","2√10","3√10","3√10"],correct:3},
+{id:68,topic:"Tenglama",question:"Tenglamani yeching: x²−4x+3=0",options:["x₁=2, x₂=0","x₁=−1, x₂=1","x₁=2, x₂=−4","x₁=1, x₂=3"],correct:3},
+{id:69,topic:"Arifmetika",question:"abc uch xonali son bo'lib, abc+abc+abc=2046 bo'lsa, a+b+c yig'indini toping.",options:["14","12","10","16"],correct:3},
+{id:70,topic:"Geometriya",question:"x=−1 to'g'ri chiziq y=(a−1)x²+2(a+3)x+a+1 parabolaning simmetriya o'qi bo'lishi uchun a qanday bo'lishi kerak?",options:["−4","5","−3","−2"],correct:3},
+{id:71,topic:"Sonlar nazariyasi",question:"7777634 ni 5 ga bo'lgandagi qoldiqni toping.",options:["3","2","1","4"],correct:3},
+{id:72,topic:"Geometriya",question:"Teng yonli uchburchakning asosi 30 sm ga, yon tomoni esa 39 sm ga teng. Ichki chizilgan doiraning radiusini aniqlang.",options:["8","6","9","10"],correct:3},
+{id:73,topic:"Funksiya",question:"y=ax²−ax−1 funksiyasi doim manfiy bo'lishi uchun a qaysi oraliqda bo'ladi?",options:["(2;3)","(1;4)","(−1;1)","(0;4)"],correct:3},
+{id:74,topic:"Arifmetika",question:"Yig'indini 7 ga bo'lgandagi qoldiqni toping: 8+79+789+7794+77776",options:["5","2","1","3"],correct:3},
+{id:75,topic:"Iqtisodiy",question:"Bir odam 24ta stakanli 15 ta qutining bittasini 11520 so'mdan oldi. Sotuvchi har bir qutiga 3ta stakan tekinga berdi. 135ta stakan sinsa, zarar qilmaslik uchun qolgan stakanlarning donasini necha so'mdan sotishi kerak?",options:["580","625","486","640"],correct:3},
+{id:76,topic:"Tenglama",question:"|f(x)|=f(x)−2 ko'rinishdagi tenglamani yeching: |x⁴−2x|=x⁴−2x−2",options:["[−1;5]","[−2;3]","(2;4)","[−1;1]"],correct:3},
+{id:77,topic:"Geometriya",question:"Uchburchakning ichki burchaklari nisbati 4:5:6 bo'lsa, uning tashqi burchaklari nisbatini toping.",options:["2:3:4","8:9:10","2:3:5","9:10:11"],correct:3},
+{id:78,topic:"Geometriya",question:"Teng yonli uchburchakning asosi 30 sm ga, yon tomoni esa 39 sm ga teng. Ichki chizilgan doiraning radiusini aniqlang.",options:["6","9","10","8"],correct:2},
+{id:79,topic:"Tenglama",question:"|f(x)|=f(x) ko'rinishdagi tenglamani yeching: |x−x|=0",options:["x∈[−1;∞)","x∈[2;3)","x∈[−1;1)","x∈[0;∞)"],correct:3},
+{id:80,topic:"Tengsizlik",question:"|x+2|−|x−1|<3 tengsizligining yechimlar oralig'ini toping.",options:["[0;∞)","[−1;∞)","(−1;1)","(−∞;1)"],correct:3},
+{id:81,topic:"Harakat",question:"Mashina A shahardan B shaharga 60km/s tezlik bilan a soatda bordi. B dan A ga 80km/s tezlik bilan b soatda qaytdi. A va B orasidagi masofa a−b dan necha marta katta?",options:["180","220","194","240"],correct:3},
+{id:82,topic:"Geometriya",question:"Uchburchakning ichki burchaklari nisbati 4:5:6 bo'lsa, uning tashqi burchaklari nisbatini toping.",options:["8:9:10","2:3:5","9:10:11","2:3:4"],correct:2},
+{id:83,topic:"Kombinatorika",question:"c>a, b=a/2 bo'lsa, abc shaklida nechta bir-biridan farqli uch xonali son yozish mumkin?",options:["4","5","7","6"],correct:3},
+{id:84,topic:"Geometriya",question:"y=x²−mx+1 parabola uchlarining geometrik o'rni quyidagilarning qaysi biri bilan ifodalanadi?",options:["x−y=1","2x−5=3","x+2y=2","x+y=1"],correct:3},
+{id:85,topic:"Geometriya",question:"Uchburchakning ichki burchaklari nisbati 4:5:6 bo'lsa, uning tashqi burchaklari nisbatini toping.",options:["2:3:5","9:10:11","2:3:4","8:9:10"],correct:1},
+{id:86,topic:"Algebra",question:"3√12 − 3√3 + 3√6 = ?",options:["−5","−2","−6","−3"],correct:3},
+{id:87,topic:"Tenglama",question:"√(x+3)+√(x−3)=√(x+3)−√(x−3)+2 bo'lsa, yechimlar to'plami qaysi?",options:["{3}","{2}","{4}","{5}"],correct:3},
+{id:88,topic:"Algebra",question:"a³x³−2a²x²−2ax³+3a²x=3−2x², x=2 bo'lsa, a=?",options:["a+1","a−3","a","6a"],correct:3},
+{id:89,topic:"Sonlar nazariyasi",question:"Raqamlari bir xil bo'lmagan, bir-biridan farqli beshta ikki xonali sonlarning yig'indisi 130 ga teng. Bu sonlarning eng kattasi ko'pi bilan necha bo'ladi?",options:["59","64","49","81"],correct:3},
+{id:90,topic:"Geometriya",question:"x=−1 to'g'ri chiziq y=(a−1)x²+2(a+3)x+a+1 parabolaning simmetriya o'qi bo'lishi uchun a qanday bo'lishi kerak?",options:["−3","−6","−1","−2"],correct:3},
+{id:91,topic:"Tengsizlik",question:"x+2<x tengsizlik qaysi oraliqda yechimga ega emas?",options:["−1<x<3","−1<x<2","−2<x<2","−2<x<−1"],correct:3},
+{id:92,topic:"Sonlar nazariyasi",question:"Quyidagilardan qaysi biri 27⁷+1 ning bo'luvchisi bo'la olmaydi?",options:["5","2","4","6"],correct:3},
+{id:93,topic:"Geometriya",question:"y=ax²−(a+3)x+1 parabolaning uchi y o'qi ustida bo'lsa, a=?",options:["3","4","2","1"],correct:3},
+{id:94,topic:"Algebra",question:"3√12 + 3√3 + 2 = ?",options:["−2","−1","−5","−3"],correct:3},
+{id:95,topic:"Tengsizlik",question:"Tengsizlikni yeching: x²−x−2 ≤ 5x+6",options:["(−∞;−2]∪[3;∞)","(−∞;−1]∪[2;3]∪[3;∞)","(−∞;−1]∪[2;∞)","(−∞;2]∪[3;6)"],correct:3},
+{id:96,topic:"Geometriya",question:"ABCD va PMCN kvadratlar berilgan. ML=4√5 sm, BD=12√2 sm bo'lsa, KPND to'g'ri to'rtburchakning yuzi necha sm²?",options:["36","24","42","48"],correct:3},
+{id:97,topic:"Ko'phad",question:"P(x)=x¹⁹⁶³+1963x+mx+5 ko'phadning bir ko'paytuvchisi x+1 bo'lsa, m=?",options:["5","4","6","3"],correct:3},
+{id:98,topic:"Kompleks son",question:"Z=3+4i kompleks sonning modulini toping.",options:["|z|=4","|z|=8","|z|=6","|z|=5"],correct:3},
+{id:99,topic:"Logarifm",question:"Soddalashtiring: log₂(log₂4)=",options:["5","1","4","3"],correct:2},
+{id:100,topic:"Geometriya",question:"ABCD va PMCN kvadratlar berilgan. ML=4√5 sm, BD=12√2 sm bo'lsa, KPND to'g'ri to'rtburchakning yuzi necha sm²?",options:["24","42","48","36"],correct:2},
+{id:101,topic:"Iqtisodiy",question:"Bir miqdor qalamning har donasi 1000 so'mga sotilsa, 6000 so'm zarar, 1500 so'mga sotilsa, 9000 so'm foyda qilinadi. Dastlab nechta qalam bo'lgan?",options:["28","14","32","30"],correct:3},
+{id:102,topic:"Tengsizlik",question:"|2−x|<|3+x| bo'lsa, yechimlar to'plamini toping.",options:["x>3","x<−2","x<1","x>−1/2"],correct:3},
+{id:103,topic:"Geometriya",question:"To'g'ri burchakli uchburchakning katetlaridan biri 15 sm ga, ikkinchi katetning gipotenuzaga tushirilgan proyeksiyasi esa 16 sm ga teng. Ichki chizilgan aylananing radiusini toping.",options:["3","6","4","5"],correct:3},
+{id:104,topic:"Statistika",question:"Yetti kishilik guruhning yosh bo'yicha o'rta arifmetigi 21. Yana ikki kishi qo'shilgach, o'rta arifmetik 25 bo'ldi. Yangi ikki kishining o'rtacha yoshi qancha?",options:["42","24","19","39"],correct:3},
+{id:105,topic:"Geometriya",question:"y=x+m+2 to'g'ri chizig'i y=x²+mx+m+3 parabolasiga urinma bo'lsa, m ning qiymatlaridan birini toping.",options:["5","6","2","3"],correct:3},
+{id:106,topic:"Trigonometriya",question:"cos20°·cos40°·cos80°=",options:["3/8","2","−4","1/8"],correct:3},
+{id:107,topic:"Algebra",question:"√(5−3x−x²) ifodada x qabul qilishi mumkin bo'lgan nechta butun son bor?",options:["6","7","4","9"],correct:3},
+{id:108,topic:"Tengsizlik",question:"√(x²−6x+9) ≥ x ni qanoatlantiruvchi oraliqni toping.",options:["(−2;4]","(−1;1]","(−2;3]","(−∞; 3/2]"],correct:3},
+{id:109,topic:"Algebra",question:"x+6/x=3−6/x bo'lsa, x+6/x²+36/x²=?",options:["28","18","30","26"],correct:3},
+{id:110,topic:"Funksiya",question:"y=(m−3)x²−(m−3)x+3 bo'lib, ∀x∈R uchun y>4 bo'lsa, m qaysi oraliqda bo'ladi?",options:["(−1;1)","(4;6)","(2;3)","∅"],correct:3},
+{id:111,topic:"Ko'phad",question:"P(x)=x⁵ⁿ−3x³ⁿ+mx²ⁿ+xⁿ+2 ko'phad xⁿ+2 ga qoldiqsiz bo'linsa, m=?",options:["5","3","4","2"],correct:3},
+{id:112,topic:"Ko'phad",question:"2·P(x)·(x−1)+Q(x)=x³+x−3. Berilgan P(x) ni x−2 ga bo'lganda qoldiq 10 bo'lsa, Q(x) ni x−1 ga bo'lganda qoldiq nimaga teng?",options:["4/5","2/3","1/7","8/3"],correct:3},
+{id:113,topic:"Logarifm",question:"Soddalashtiring: 1+log₅(25)+log₃(81)/log₅(16)+log₉(4981)...",options:["−10","−8","−6","−11"],correct:3},
+{id:114,topic:"Tengsizlik",question:"|6−|2x−a||>a tengsizligi [−4;10] oralig'ida urildi. a ning eng kichik qiymatini toping.",options:["12","17","15","14"],correct:3},
+{id:115,topic:"Geometriya",question:"Parallelogrammning uchiden uning diagonaliga tushirilgan perpendikulyar bu diagonalni uzunliklari 6sm va 15sm bo'lgan kesmalarga bo'ladi. Parallelogramm tomonlarining ayirmasi 7 ga teng. Tomonalari va diagonallarini toping.",options:["12sm,17sm,11sm,√327sm","10sm,16sm,20sm,√237sm","15sm,17sm,21sm,√117sm","10sm,17sm,21sm,√337sm"],correct:3},
+{id:116,topic:"Ko'phad",question:"P(x)=x⁵ⁿ−3x³ⁿ+mx²ⁿ+xⁿ+2 ko'phad xⁿ+2 ga qoldiqsiz bo'linsa, n=?",options:["5","3","∅","0"],correct:3},
+{id:117,topic:"Tenglama",question:"|f(x)|=f(x) ko'rinishdagi tenglamani yeching: |3x²−7x+4|=3x²−7x+4",options:["[1;4/3]","[1;3/2]","[1;4/5]","[1;3/4]"],correct:3},
+{id:118,topic:"Geometriya",question:"Radiusi 8 ga teng shar markazidan 5 sm uzoqlikda tekislik bilan kesildi. Hosil bo'lgan kesim yuzini toping.",options:["27π","54π","29π","39π"],correct:3},
+{id:119,topic:"Tengsizlik",question:"x²<9x tengsizlikni qanoatlantiruvchi nechta butun son bor?",options:["4","1","3","2"],correct:3},
+{id:120,topic:"Algebra",question:"8x³−3y=22 bo'lsa, x−2y ning qiymati topilsin.",options:["5","8","6","4"],correct:3},
+{id:121,topic:"Kombinatorika",question:"Bir jamoadagi insonlarning har biri boshqalardan bittadan kitob sovg'a olyapti. Agar hammasi 600 ta kitob sovg'a qilingan bo'lsa, jamoa necha kishilik?",options:["36","19","24","25"],correct:3},
+{id:122,topic:"Geometriya",question:"Romb diagonallari uzunliklarining yig'indisi m ga, yuzi esa S ga teng. Rombning tomonlarini toping.",options:["√(m²+2s)/3","√(m²+4n²)/2","√(m²−4s²)/4","√(m²−4s)/2"],correct:3},
+{id:123,topic:"Ko'phad",question:"P(x)=x¹⁹⁶³+3x¹⁹⁶²+3 ko'phad (x+3) ga bo'linganda, qoldiq nechaga teng?",options:["−5","−4","−2","−3"],correct:3},
+{id:124,topic:"Trigonometriya",question:"sin2x+cos2x+sinx ifodaning eng kichik qiymatini toping.",options:["1","2","0.5","0"],correct:3},
+{id:125,topic:"Logarifm",question:"Tenglamani yeching: log₂(182)−log₂(5)−log₂(x−11)+1=0",options:["x=−3","x=−4","x=−8","x=−2"],correct:3},
+{id:126,topic:"Trigonometriya",question:"sin⁴x+cos⁴x ifodaning eng katta qiymatini toping.",options:["0.5","2","3","1"],correct:3},
+{id:127,topic:"Proporsiya",question:"A soni b+3 bilan to'g'ri proporsional, 2b−1 bilan teskari proporsional. b=3 bo'lganda a=6 bo'lsa, a=20 bo'lganda b=?",options:["3","2","6","1"],correct:3},
+{id:128,topic:"Tenglama",question:"x²+(x−3)−1=0 tenglamaning bitta ildizi quyidagilardan qaysi biri?",options:["3","2","5","1"],correct:3},
+{id:129,topic:"Tenglama",question:"Ildizlari orasida 2x₁+2x₂=x₁x₂ va 3x₁+x₂=1+x₁x₂+2x₁ bog'lanish bo'lgan tenglama qaysi?",options:["x²−x+4=0","x²−x−3=0","x²+2x−4=0","x²+x−2=0"],correct:3},
+{id:130,topic:"Tenglama",question:"|f(x)|=f(x) ko'rinishdagi tenglamani yeching: |x²−14x−15|=x²−14x−15",options:["(−∞;−3]∪[12;∞)","(−∞;−2]∪[13;∞)","(−3;−1]∪[14;15]","(−∞;−1]∪[15;∞)"],correct:3},
+{id:131,topic:"Algebra",question:"√(−3x+10)+√(5−x) ifodada x ning o'rniga quyidagilardan qaysi birini qo'yib bo'ladi?",options:["3","1","2","4"],correct:3},
+{id:132,topic:"Ko'phad",question:"P(x)=x⁴−3x³+x²+(m−2)x+n+3 ko'phadning bir ko'paytuvchisi x² bo'lsa, m−n=?",options:["4","3","6","5"],correct:3},
+{id:133,topic:"Algebra",question:"√(−3x+10)+√(5−x) ifodada x ning o'rniga quyidagilardan qaysi birini qo'yib bo'ladi?",options:["1","2","4","3"],correct:2},
+{id:134,topic:"Trigonometriya",question:"1+sin²x ifodaning eng katta qiymatini toping.",options:["1","0","−1","2"],correct:3},
+{id:135,topic:"Proporsiya",question:"a/b=c/d=e/f=k bo'lsa, ade/bcf=?",options:["k²","2k","k−a","k"],correct:3},
+{id:136,topic:"Tengsizlik",question:"Tengsizlikni yeching: (x²−x−1)(x²−2)≥0",options:["{−1}","[2;∞)","{−2}∪[3;∞)","{−1}∪[2;∞)"],correct:3},
+{id:137,topic:"Iqtisodiy",question:"Qahva ichayotgan guruh o'quvchilar qahva uchun 200 so'mdan to'lashi kerak edi. Pullari bo'lmaganligi sababli qolganlar 250 so'mdan to'lashdi. Guruhda necha kishi bor?",options:["32","16","30","25"],correct:3},
+{id:138,topic:"Geometriya",question:"Uchburchakga ichki romb shunday chizilganki, bir burchagi umumiy, rombning shu burchak qarshisidagi uchi uchburchakning tomonini 2:3 nisbatda bo'ladi. Romb diagonallari m va n ga teng. Uchburchakning tomonlarini toping.",options:["√(2m²+n²); √(3m²+2n²)","√(4m²−n²); √(4m²−n²)","√(4m²−n²); √(3m²−2n²)","√(5m²+4n²); √(5m²+4n²)"],correct:3},
+{id:139,topic:"Ish",question:"8 ishchi kuniga 6 soatdan ishlab bir ishni 24 kunda bajaradi. Shu ishning 1/4 qismini kuniga 8 soat ishlab 4 kunda tugatish uchun qancha ishchi qo'shilishi kerak?",options:["3","2","5","1"],correct:3},
+{id:140,topic:"Tengsizlik",question:"Tengsizlikni yeching: (x²+2x−15)/(x²−17x+10) ≥ 0",options:["(−∞;−8]∪[1;8)","(−∞;−6.5]∪[1;5)","(−∞;−4.5]∪[2;6)","(−∞;−8.5]∪[1;10)"],correct:3},
+{id:141,topic:"Ko'phad",question:"P(2x−1)+P(x−1)=10x²−12x+2 bo'lsa, P(x)=?",options:["2x²+3","2x²+4","2x²−2","2x²−1"],correct:3},
+{id:142,topic:"Tenglama",question:"a+c·2b=0 va b+c·3a=0 bo'lsa, a−b ni toping.",options:["1","4","3","2"],correct:3},
+{id:143,topic:"Geometriya",question:"Teng yonli uchburchakning yon tomoni 10sm, asosi 12sm. Ichki chizilgan aylanaga o'tkazilgan urinmalar uchburchak balandligiga parallel. Hosil bo'lgan kichik to'g'ri burchakli uchburchak tomonlarini toping.",options:["2;4;7","4;3;6","2;3;4","3;4;5"],correct:3},
+{id:144,topic:"Progressiya",question:"O'suvchi arifmetik progressiyaning birinchi uchta hadining yig'indisi 15. Agar birinchi ikkita hadidan 1 ayirilsa, uchinchi hadiga 1 qo'shilsa, geometrik progressiya hosil bo'ladi. Birinchi o'nta had yig'indisini toping.",options:["140","80","64","120"],correct:3},
+{id:145,topic:"Tenglama",question:"2x³+3x²+2=mx²+nx+3 tenglamani qanoatlantiradigan x larning ko'paytmasi qancha?",options:["−4","−11","−5","−6"],correct:3},
+{id:146,topic:"Sistema",question:"Tenglamalar sistemasini yeching: (x+0.2)²+(y+0.3)²=1, x+y=0.9",options:["(0.4;0.2);(0.3;0.5)","(0.1;0.3);(0.2;0.6)","(0.6;0.9);(0.2;0.4)","(0.6;0.3);(0.4;0.5)"],correct:3},
+{id:147,topic:"Tengsizlik",question:"Tengsizlikni yeching: x³−0.01x>0",options:["(−0.4;0.2)∪(0;0.1)","(0;1)∪(1;∞)","(−∞;0)∪(0;0.1)∪(0.1;∞)","(−∞;−0.1)∪(0;0.1)∪(0.1;∞)"],correct:3},
+{id:148,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: 2sinα·cos5α−sin2α·cos5α−3cos2α·sin5α=?",options:["ctg(π/2+4α/2)·ctgα","ctg(π/2−4α/5)·ctg2α","ctg(π/2+4α/5)·ctg2α","ctg(π/2−4α/3)·ctgα"],correct:3},
+{id:149,topic:"Tengsizlik",question:"0<a<b<c va a(x²+bx+c)²+bx+c≤0 bo'lsa, yechimlar to'plamini toping.",options:["−c<x≤−a","−c>x>−a","x>a>c","−c≤x<−a"],correct:3},
+{id:150,topic:"Sistema",question:"Tenglamalar sistemasini yeching: x⁴−y⁴=15, x³−y³=6",options:["(−2;−1);(−2;1)","(2;−1);(2;1)","(−2;2);(−1;1)","(−2;−1);(2;1)"],correct:3},
+{id:151,topic:"Proporsiya",question:"Bir miqdor pulni Ali, Abror va Jamol 2,3,5 sonlarga proporsional bo'lishdi. Shuncha pulni Oysha, Fotima va Lola 4,5,6 sonlarga proporsional bo'lishdi. Eng ko'p va eng kam pul olganlarini ayting.",options:["Abror, Jamol","Ali, Abror","Oysha, Fotima","Ali, Jamol"],correct:3},
+{id:152,topic:"Tenglama",question:"√(x+4)−√(x+1)=√(x+5)−√(x+1) bo'lsa, x ning qiymatlarini toping.",options:["{3}","{2}","{4}","{5}"],correct:3},
+{id:153,topic:"Sistema",question:"Tenglamalar sistemasini yeching: x³+y³=7, x³−y³=−8",options:["(−1;1);(2;−3)","(−1;2);(2;−3)","(0;2);(1;−1)","(−1;2);(2;−1)"],correct:3},
+{id:154,topic:"Geometriya",question:"Radiusi 15sm bo'lgan aylana ichida markazdan 13sm uzoqlikda M nuqta olingan. M dan uzunligi 18sm bo'lgan vatar o'tkazilgan. M nuqta vatarni qanday uzunlikdagi kesmalarga bo'ladi?",options:["12;6","10;4","8;12","14;4"],correct:3},
+{id:155,topic:"Tenglama",question:"x²+(m−1)x−3m=0 tenglamaning bir ildizi 1 bo'lsa, ikkinchisini toping.",options:["−4","−5","−3","−6"],correct:3},
+{id:156,topic:"Stereometriya",question:"Muntazam kesik piramidaning asoslari tomonlari a va b (a>b) bo'lgan kvadratlardan iborat. Yon qirralar asos tekisligiga 45° ostida og'ma. Kesik piramidaning hajmini toping.",options:["(a³+b³)/(3√4)","(a³+b³)/(3√3)","(a³−b³)/(3√6)","(a³−b³)/(3√2)"],correct:3},
+{id:157,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: 1−cos(π−α)+cos(π+α)−cos(6α−2π)=?",options:["2cosα·cos2α·cos3α","(1/4)cosα·cos2α·cos3α","8cosα·cos2α·cos3α","4cosα·cos2α·cos3α"],correct:3},
+{id:158,topic:"Algebra",question:"x,y,z musbat haqiqiy sonlar. 4x=z va 3y=2z bo'lsa, qaysi biri noto'g'ri?",options:["4z−y−2x<0","4z−3y+x<0","z−3y−4x>0","z−y−x<0"],correct:3},
+{id:159,topic:"Geometriya",question:"Doira tashqarisidagi nuqtadan ikkita kesuvchi o'tkazilgan. Birinchisining doira ichidagi kesmasi 47m, tashqarisidagi 9m. Ikkinchisining doira ichidagi kesmasi tashqi kesmasidan 72m ortiq. Ikkinchi kesuvchining uzunligini toping.",options:["76","90","88","84"],correct:3},
+{id:160,topic:"Stereometriya",question:"Piramidaning asosida gipotenuzasi c va o'tkir burchagi 30° bo'lgan to'g'ri burchakli uchburchak yotibdi. Yon qirralari asos tekisligiga 45° ostida og'gan. Piramidaning hajmini toping.",options:["c³/48√3","c³√3/24","c³/36√3","c³√3/48"],correct:3},
+{id:161,topic:"Stereometriya",question:"Yon yog'i asos tekisligiga 45° burchak ostida og'gan uchburchakli muntazam piramidaning hajmi 9 ga teng. To'la sirt yuzini toping.",options:["(3√2−1)sm²","3(3√5+1)sm²","4(3√2+2)sm²","9(3√2+1)sm²"],correct:3},
+{id:162,topic:"Tenglama",question:"x³−mx²+4x+n=0 tenglamaning bir ildizi 2 va boshqalari x²−(n−1)x+2m=0 tenglamaning ildizlariga teng bo'lsa, n=?",options:["−3","−5","−2","−4"],correct:3},
+{id:163,topic:"Sistema",question:"Tenglamalar sistemasini yeching: u³+ϑ³=1+m³, u³−ϑ³=−m³",options:["(2;−(m+1));(−2;(m+1))","(1.5;−(m−1));(−1.5;m)","(5;−(m−3));(−3;−m)","(1;−m);(−1;m)"],correct:3},
+{id:164,topic:"Tengsizlik",question:"Tengsizlikni yeching: (9−x²)(x²−1)>0",options:["(−∞;−1)∪(−1;1)∪(1;∞)","(−∞;0)∪(0;1)∪(2;∞)","(−∞;−2)∪(−1;1)∪(2;∞)","(−∞;−3)∪(−1;1)∪(3;∞)"],correct:3},
+{id:165,topic:"Stereometriya",question:"Asosining tomoni a, asosidagi ikki yoqli burchagi 60° bo'lgan uchburchakli muntazam piramidaning to'la sirtini toping.",options:["(2√3)a²/4","(√3)a²/2","(√3)a²/2","(3√2+2)a²/4"],correct:3},
+{id:166,topic:"Tengsizlik",question:"Tengsizlikni yeching: (9−x²)(x²−1)>0",options:["(−∞;0)∪(0;1)∪(2;∞)","(−∞;−2)∪(−1;1)∪(2;∞)","(−∞;−3)∪(−1;1)∪(3;∞)","(−∞;−1)∪(−1;1)∪(1;∞)"],correct:2},
+{id:167,topic:"Tenglama",question:"x²−2ax+a³=0 tenglamaning har bir ildizi x²−(a−1)x+a−3=0 tenglamaning mos ildizlaridan 3 marta katta bo'lsa, a=?",options:["4","2","1","3"],correct:3},
+{id:168,topic:"Sistema",question:"Tenglamalar sistemasini yeching: (x−y)(x²−y²)=45, x+y=15",options:["(5;9);(4;5)","(1;3);(2;4)","(4;3);(1;2)","(4;1);(1;4)"],correct:3},
+{id:169,topic:"Tengsizlik",question:"Tengsizlikni yeching: (x+0.7)(x−2.8)(x−9.2)<0",options:["(−∞;−2.8)∪(0.7;9.2)","(−∞;−2.8)∪(0.7;2.8)","(−∞;−0.7)∪(1.8;9.4)","(−∞;−0.7)∪(2.8;9.2)"],correct:3},
+{id:170,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: 1−cos(2α+270°)−sin(2α+270°)=?",options:["2√2·sinα·cos(α+45°)","2sinα·cos(α−135°)","2sinα·cos(α+135°)","2√2·sinα·cos(α−45°)"],correct:3},
+{id:171,topic:"Stereometriya",question:"Muntazam uchburchakli piramida asosining tomoni a, asosidagi ikki yoqli burchagi 45°. Piramidaning hajmini va to'la sirtini toping.",options:["a³√3/12; a²(1+3√2)/2","a³√3/24; a²(3√2−1)/4","a³√3/12; a²(3√2−1)/2","a³√3/24; a²(1+3√2)/4"],correct:3},
+{id:172,topic:"Tengsizlik",question:"4x²+x−2<0 tengsizlikning yechimlar oralig'i qaysi?",options:["(0,1)","(−1,2)","(−1,0)","(−1,1)"],correct:3},
+{id:173,topic:"Tengsizlik",question:"Tengsizlikni yeching: (x²+6)(x−17)(x+2)<0",options:["(−1;1)","(−2;5)","(−2;4)","(−2;6)"],correct:3},
+{id:174,topic:"Stereometriya",question:"Uchburchakli muntazam piramidaning uchidagi tekis burchagi 90°. Yon sirtining asos yuziga nisbatini toping.",options:["5","2","1","3"],correct:3},
+{id:175,topic:"Stereometriya",question:"Uchburchakli muntazam piramidaning uchidagi tekis burchagi 90°. Yon sirtining asos yuziga nisbatini toping.",options:["2","1","3","5"],correct:2},
+{id:176,topic:"Stereometriya",question:"To'la sirti 46dm² bo'lgan to'rtburchakli to'g'ri prizmaning o'lchamlari x³−9x²+(6m−1)x+4m=0 tenglamasining ildizlari bo'lsa, prizmaning hajmi qancha?",options:["12","18","16","15"],correct:3},
+{id:177,topic:"Sistema",question:"Tenglamalar sistemasini yeching: x²y+xy²=6, x²+y²=5",options:["(−1;−2);(2;3)","(−1;−2);(−2;4)","(−1;2);(2;3)","(1;2);(2;1)"],correct:3},
+{id:178,topic:"Tengsizlik",question:"3x⁶+2x²(x+2)²−(3x²+4)(x²+2)>0 tengsizlikni qanoatlantiruvchi nechta butun son mavjud?",options:["5","2","7","3"],correct:3},
+{id:179,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: 2sin²4α−2cos²α+1=?",options:["2cos(4α−45°)","2sin(4α+45°)","2cos(4α+45°)","2sin(4α−45°)"],correct:3},
+{id:180,topic:"Progressiya",question:"Agar natural sonlardan tuzilgan arifmetik progressiyaning birinchi uchta va birinchi to'rtta hadining ko'paytmasi mos ravishda 6 va 24 ga teng bo'lsa, progressiyani toping.",options:["1,1/2,1/3,1/4...","2,3,4,5...","2,4,6,8...","1,2,3,4..."],correct:3},
+{id:181,topic:"Stereometriya",question:"To'rtburchakli muntazam piramidaning asosidagi kvadratning diagonali yon qirrasiga teng va a ga teng. To'la sirti va hajmini toping.",options:["a²(1+√7)/2; a³√3/4","a²(1+√6)/2; a³√3/4","a²(1+√7)/2; a³√3/4","a²(1+√7)/2; a³√3/12"],correct:3},
+{id:182,topic:"Tengsizlik",question:"Tengsizlikni yeching: x(x+1)(x+5)(x−8)>0",options:["(−∞;−1)∪(−1;5)∪(8;∞)","(−∞;−5)∪(0;1)∪(8;∞)","(−∞;−1)∪(−1;−5)∪(−5;8)","(−∞;−5)∪(−1;0)∪(8;∞)"],correct:3},
+{id:183,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: cos²(α+π/3)+cos²(α−π/3)+ctg²(α+2π/3)−1=?",options:["2cos²(3α)·cos(4α/3−π/3)·cosα","2cos²(3α)·cos(4α−π/3)·cosα","2sin²(3α)·cos(4α/3+π/3)·cos3α","2cos²(3α)·cos(4α/3+π/3)·cosα"],correct:3},
+{id:184,topic:"Tenglama",question:"x²−2mx+3m=0 (m>0) tenglama ildizlarining o'rta arifmetik va o'rta geometrik qiymati teng bo'lsa, m=?",options:["5","7","4","3"],correct:3},
+{id:185,topic:"Stereometriya",question:"To'g'ri burchakli parallelepipedning diagonali 13sm, yon yoqlarining diagonallari 4√10sm va 3√17sm. Parallelepipedning hajmini toping.",options:["130sm³","136sm³","142sm³","144sm³"],correct:3},
+{id:186,topic:"Progressiya",question:"Uchinchi hadi birinchi hadidan 9 ta, ikkinchi hadi to'rtinchi hadidan 18 ta ortiq bo'lgan geometrik progressiyani tashkil qiluvchi to'rtta sonni toping.",options:["2;−5;11;−23","4;−8;24;82","1;4;10;22","3;−6;12;−24"],correct:3},
+{id:187,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: tg²α+ctg²α+2=?",options:["2sin²(π/4−α)·2/sinα","cos²(3π/4+α)·4/cosα","4cos²(π/4−α)·2/cosα","4sin²(π/4+α)·2/sinα"],correct:3},
+{id:188,topic:"Tengsizlik",question:"(x²−2x)²−(x²+2x)²+6(x−3)(x+3)/(x²+5) ≤ 0 tengsizlikni qanoatlantiruvchi nechta turli butun son mavjud?",options:["3","7","5","4"],correct:3},
+{id:189,topic:"Progressiya",question:"Birinchi, ikkinchi va oxirgi hadi mos ravishda 3, 12 va 3072 ga teng bo'lgan chekli geometrik progressiyaning hadlari sonini toping.",options:["5","8","4","6"],correct:3},
+{id:190,topic:"Stereometriya",question:"To'rtburchakli muntazam prizma ustki asosining markazi va ostki asosi tomonlari o'rtalari prizmaga ichki chizilgan piramidaning uchlari bo'lib xizmat qiladi. Piramidaning hajmi V ga teng. Prizmaning hajmini toping.",options:["4V","8V","2V","6V"],correct:3},
+{id:191,topic:"Tenglama",question:"x³+mx²+3=0 tenglamaning ildizlari uchun qaysi biri to'g'ri?",options:["Yechimga ega emas","Bittasi musbat","2ta musbat","Bittasi manfiy"],correct:3},
+{id:192,topic:"Tengsizlik",question:"(x²−4)(x−4)²(x−6)³ ≥ 0 tengsizligining javoblar oralig'ini toping.",options:["[−2;2)","[6;∞)","[−2;3)","[3;∞)"],correct:3},
+{id:193,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: tg²α−1−3sin(180°−α)=",options:["4cos(30°−α)·sin(30°+α)/cos²α","sin(30°−α)·sin(30°+α)/cos²α","2sin(30°−α)·sin(30°+α)/cos²α","4sin(30°−α)·sin(30°+α)/cos²α"],correct:3},
+{id:194,topic:"Progressiya",question:"Geometrik progressiyaning maxraji 1/3, to'rtinchi hadi 1/54, hamma hadlarining yig'indisi 121/162. Hadlar sonini toping.",options:["7","3","6","5"],correct:3},
+{id:195,topic:"Stereometriya",question:"Qirrasi kub yog'ining diagonaliga teng bo'lgan muntazam tetraedr hajmining shu kub hajmiga nisbatini toping.",options:["6","2","4","3"],correct:3},
+{id:196,topic:"Progressiya",question:"Agar a₄−a₂=−13/24 va a₆−a₄=−45/512 ekanligi ma'lum bo'lsa, geometrik progressiyaning birinchi hadini va maxrajini toping.",options:["1) 6;−1/4; 2) 6;1/4","1) 4;−1/3; 2) −4;1/2","1) 2;−1/3; 2) −4;1/3","1) 6;−1/4; 2) −6;1/4"],correct:3},
+{id:197,topic:"Tengsizlik",question:"(x²−4)(x−4)²(x−6)³ ≥ 0 tengsizligining javoblar oralig'ini toping.",options:["[6;∞)","[−2;3)","[3;∞)","[−2;2)"],correct:2},
+{id:198,topic:"Sistema",question:"Tenglamalar sistemasini yeching: u²+ν²=15, u+ν=10",options:["(−3;2);(3;−2)","(1;2);(−1;−2)","(2;5);(−5;−2)","(3;2);(−3;−2)"],correct:3},
+{id:199,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: tg(α−2π/3)−ctg(α+3π/2)=",options:["cos2α/sin²2α","4sin2α/cos²2α","cosα/sin²2α","4cos2α/sin²2α"],correct:3},
+{id:200,topic:"Trigonometriya",question:"Ko'paytmaga almashtiring: 2−4cos²(π/3−α/2)=",options:["3cos(π/6−α)−sin(π/6−α)","2cos(π/4+α)·cos(π/4−α)","4cos(π/2+6α)·cos(π/2−6α)","4cos(π/6+α)·cos(π/6−α)"],correct:3}
+];
+
+let currentIndex = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let correctCount = 0;
+let wrongCount = 0;
+let timeLeft = 60 * 60;
+
+const qText = document.getElementById('q-text');
+const qOptions = document.getElementById('q-options');
+const qNumber = document.getElementById('q-number');
+const qTopic = document.getElementById('q-topic');
+const mapGrid = document.getElementById('question-map');
+
+function init() {
+    renderMap();
+    renderQuestion();
+    startTimer();
+}
+
+function renderMap() {
+    mapGrid.innerHTML = '';
+    questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'map-btn';
+        btn.innerText = idx + 1;
+        if (idx === currentIndex) btn.classList.add('active');
+        if (userAnswers[idx] !== null) {
+            btn.classList.add(userAnswers[idx] === q.correct ? 'correct' : 'wrong');
+        }
+        btn.onclick = () => { currentIndex = idx; renderQuestion(); renderMap(); };
+        mapGrid.appendChild(btn);
+    });
+}
+
+function renderQuestion() {
+    const q = questions[currentIndex];
+    qNumber.innerText = `SAVOL ${currentIndex + 1} / 200`;
+    qTopic.innerText = q.topic;
+    qText.innerHTML = q.question;
+    qOptions.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerHTML = `<div class="option-letter">${letters[idx]}</div><div>${opt}</div>`;
+        if (userAnswers[currentIndex] !== null) {
+            div.classList.add('disabled');
+            if (idx === q.correct) div.classList.add('correct');
+            if (idx === userAnswers[currentIndex] && idx !== q.correct) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectAnswer(idx);
+        }
+        qOptions.appendChild(div);
+    });
+    updateStats();
+}
+
+function selectAnswer(idx) {
+    userAnswers[currentIndex] = idx;
+    if (idx === questions[currentIndex].correct) correctCount++;
+    else wrongCount++;
+    renderQuestion();
+    renderMap();
+}
+
+function nextQuestion() {
+    if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); renderMap(); }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) { currentIndex--; renderQuestion(); renderMap(); }
+}
+
+function updateStats() {
+    const solved = correctCount + wrongCount;
+    document.getElementById('stat-correct').innerText = correctCount;
+    document.getElementById('stat-wrong').innerText = wrongCount;
+    document.getElementById('stat-solved').innerText = `${solved}/${questions.length}`;
+    document.getElementById('stat-percent').innerText = solved > 0 ? Math.round((correctCount / solved) * 100) + '%' : '0%';
+}
+
+function startTimer() {
+    setInterval(() => {
+        if (timeLeft <= 0) return finishExam();
+        timeLeft--;
+        const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+        const s = (timeLeft % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }, 1000);
+}
+
+function finishExam() {
+    document.getElementById('final-total').innerText = questions.length;
+    document.getElementById('final-correct').innerText = correctCount;
+    document.getElementById('final-wrong').innerText = wrongCount;
+    document.getElementById('final-score').innerText = Math.round((correctCount / questions.length) * 100) + '%';
+    document.getElementById('result-modal').classList.add('show');
+}
+
+init();
+</script>
+</body>
+</html>
